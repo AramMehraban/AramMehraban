@@ -17,13 +17,14 @@ ASSETS_DIR = ROOT_DIR / "assets"
 ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
 USERNAME = os.getenv("GITHUB_USERNAME", "AramMehraban").strip()
-TOKEN = os.getenv("PROFILE_TOKEN") or os.getenv("GITHUB_TOKEN")
+PROFILE_TOKEN = os.getenv("PROFILE_TOKEN")
+TOKEN = PROFILE_TOKEN or os.getenv("GITHUB_TOKEN")
 AVATAR_URL = os.getenv("PROFILE_AVATAR_URL", "").strip()
 
 W = 900
-FRAMES = 24
-TYPE_FRAMES = 16
-DURATION_MS = 105
+FRAMES = 36
+TYPE_FRAMES = 21
+DURATION_MS = 400
 TIMEOUT = 20
 
 BG_TOP = (5, 14, 28)
@@ -79,20 +80,18 @@ F_TINY = load_font(9)
 
 
 def base_image(width: int, height: int) -> Image.Image:
-    image = Image.new("RGB", (width, height))
-    px = image.load()
-    for y in range(height):
+    """Quiet dark gradient canvas; the former moving grid is intentionally removed."""
+    image = Image.new("RGB", (width, height), BG_TOP)
+    draw = ImageDraw.Draw(image)
+    # Horizontal gradient bands are fast to render and visually smooth at profile size.
+    band = 4
+    for y in range(0, height, band):
         t = y / max(1, height - 1)
-        c = tuple(round(BG_TOP[i] * (1 - t) + BG_BOTTOM[i] * t) for i in range(3))
-        for x in range(width):
-            px[x, y] = c
-    d = ImageDraw.Draw(image)
-    for x in range(0, width, 45):
-        d.line((x, 0, x, height), fill=GRID, width=1)
-    for y in range(0, height, 32):
-        d.line((0, y, width, y), fill=GRID, width=1)
-    d.rounded_rectangle((1, 1, width - 2, height - 2), radius=18, outline=BORDER, width=2)
+        color = tuple(round(BG_TOP[j] * (1 - t) + BG_BOTTOM[j] * t) for j in range(3))
+        draw.rectangle((0, y, width, min(height, y + band)), fill=color)
+    draw.rounded_rectangle((1, 1, width - 2, height - 2), radius=18, outline=BORDER, width=2)
     return image
+
 
 
 def text_width(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont) -> int:
@@ -103,29 +102,6 @@ def text_width(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont) 
 def centered(draw: ImageDraw.ImageDraw, center_x: int, y: int, text: str,
              font: ImageFont.ImageFont, fill: tuple[int, int, int]) -> None:
     draw.text((center_x - text_width(draw, text, font) / 2, y), text, font=font, fill=fill)
-
-
-def add_glow_scan(image: Image.Image, scan_x: int, y0: int, y1: int,
-                  color: tuple[int, int, int] = CYAN, thickness: int = 3) -> Image.Image:
-    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    od.line((scan_x, y0, scan_x, y1), fill=(*color, 210), width=thickness)
-    od.line((scan_x - 8, y0, scan_x - 8, y1), fill=(*color, 45), width=5)
-    od.line((scan_x + 8, y0, scan_x + 8, y1), fill=(*color, 45), width=5)
-    glow = overlay.filter(ImageFilter.GaussianBlur(radius=10))
-    image = Image.alpha_composite(image.convert("RGBA"), glow)
-    image = Image.alpha_composite(image, overlay)
-    return image.convert("RGB")
-
-
-def add_horizontal_glow(image: Image.Image, scan_y: int, x0: int, x1: int) -> Image.Image:
-    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    od.line((x0, scan_y, x1, scan_y), fill=(*TEAL, 180), width=2)
-    glow = overlay.filter(ImageFilter.GaussianBlur(radius=8))
-    out = Image.alpha_composite(image.convert("RGBA"), glow)
-    out = Image.alpha_composite(out, overlay)
-    return out.convert("RGB")
 
 
 def type_text(full: str, frame: int, total: int = TYPE_FRAMES) -> str:
@@ -163,8 +139,10 @@ def api_json(url: str, params: dict[str, Any] | None = None) -> Any:
 
 def fetch_profile_data() -> dict[str, Any]:
     data: dict[str, Any] = {
+        "stats_available": False,
         "public_repos": 0, "followers": 0, "stars": 0, "forks": 0,
         "languages": [], "avatar": None, "contributions": None,
+        "commits": None, "pull_requests": None,
     }
     try:
         user = api_json(f"https://api.github.com/users/{USERNAME}")
@@ -216,16 +194,22 @@ def fetch_profile_data() -> dict[str, Any]:
                     counts[repo["language"]] = counts.get(repo["language"], 0) + 1
             total_repos = max(1, sum(counts.values()))
             data["languages"] = [(k, v / total_repos * 100) for k, v in sorted(counts.items(), key=lambda x: x[1], reverse=True)[:6]]
+        data["stats_available"] = True
     except (requests.RequestException, ValueError, TypeError, KeyError) as exc:
         print(f"[WARN] GitHub REST data unavailable: {exc}")
 
-    if TOKEN:
-        query = """query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}"""
+    if PROFILE_TOKEN:
+        query = """query($login:String!){user(login:$login){contributionsCollection{totalCommitContributions totalPullRequestContributions contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}"""
         try:
             r = SESSION.post("https://api.github.com/graphql", json={"query": query, "variables": {"login": USERNAME}}, timeout=TIMEOUT)
             r.raise_for_status()
             body = r.json()
-            data["contributions"] = body.get("data", {}).get("user", {}).get("contributionsCollection", {}).get("contributionCalendar")
+            collection = body.get("data", {}).get("user", {}).get("contributionsCollection", {})
+            data["contributions"] = collection.get("contributionCalendar")
+            if "totalCommitContributions" in collection:
+                data["commits"] = int(collection.get("totalCommitContributions", 0))
+            if "totalPullRequestContributions" in collection:
+                data["pull_requests"] = int(collection.get("totalPullRequestContributions", 0))
         except (requests.RequestException, ValueError, TypeError):
             print("[WARN] Contribution calendar could not be fetched; set PROFILE_TOKEN to enable it.")
     return data
@@ -247,78 +231,96 @@ def load_avatar(profile_data: dict[str, Any]) -> Image.Image | None:
 
 
 def draw_avatar(draw: ImageDraw.ImageDraw, image: Image.Image | None, x: int, y: int, frame: int) -> None:
-    pulse = int((math.sin(frame / FRAMES * math.tau) + 1) * 3)
-    draw.ellipse((x - 9 - pulse, y - 9 - pulse, x + 159 + pulse, y + 159 + pulse), outline=(22, 111, 139), width=2)
-    draw.ellipse((x - 4, y - 4, x + 154, y + 154), outline=CYAN, width=2)
+    """Place the portrait inside a card, crop it to a circle and dissolve pixels below it."""
+    size = 142
+    pulse = 2 + int((math.sin(frame / FRAMES * math.tau) + 1) * 2)
+    draw.rounded_rectangle((x - 13, y - 16, x + size + 13, y + size + 78), radius=20,
+                           fill=PANEL, outline=BORDER, width=2)
+    cx, cy = x + size // 2, y + size // 2
+    draw.ellipse((cx - size // 2 - pulse, cy - size // 2 - pulse,
+                  cx + size // 2 + pulse, cy + size // 2 + pulse),
+                 outline=(24, 126, 151), width=2)
+    draw.ellipse((cx - size // 2 - 3, cy - size // 2 - 3,
+                  cx + size // 2 + 3, cy + size // 2 + 3), outline=CYAN, width=2)
     if image is not None:
-        mask = Image.new("L", (150, 150), 0)
-        ImageDraw.Draw(mask).rounded_rectangle((0, 0, 149, 149), radius=22, fill=255)
-        draw._image.paste(image, (x, y), mask)  # PIL draw context is attached to the frame image
+        portrait = ImageOps.fit(image, (size, size), method=Image.Resampling.LANCZOS)
+        mask = Image.new("L", (size, size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+        draw._image.paste(portrait, (x, y), mask)
     else:
-        draw.rounded_rectangle((x, y, x + 150, y + 150), radius=22, fill=PANEL_2, outline=TEAL, width=2)
-        centered(draw, x + 75, y + 45, "AM", F_TITLE, WHITE)
-        centered(draw, x + 75, y + 91, "GIS / DATA", F_SMALL, PALE)
+        draw.ellipse((x, y, x + size, y + size), fill=PANEL_2, outline=TEAL, width=2)
+        centered(draw, cx, y + 42, "AM", F_TITLE, WHITE)
+        centered(draw, cx, y + 88, "GIS / DATA", F_SMALL, PALE)
+
+    # Small, softly fading digital pixels fall below the circular portrait.
+    for n in range(22):
+        seed = (n * 37 + 11) % 139
+        drift = (frame * (1 + n % 3) + n * 9) % 68
+        px = x + seed
+        py = y + size + (drift % 68)
+        if py < y + size + 73:
+            color = (int(15 + (n % 3) * 5), int(93 + (n % 4) * 18), int(111 + (n % 5) * 17))
+            draw.rectangle((px, py, px + 3 + n % 3, py + 3 + n % 2), fill=color)
 
 
 def make_header(profile: dict[str, Any]) -> None:
     avatar = load_avatar(profile)
     frames = []
-    title = "GIS & GEOSPATIAL DATA | DATA ANALYTICS SPECIALIST"
-    subtitle = "Geospatial Intelligence  ·  Python Development  ·  SQL  ·  Business Intelligence"
-    pitch = "Turning Geospatial and Business Data into Meaningful Insights."
+    title = "GIS & GEOSPATIAL DATA ANALYTICS"
+    subtitle = "GIS  ·  DATA ENGINEERING  ·  PYTHON  ·  SQL  ·  POWER BI"
+    pitch = "Spatial intelligence and business data, transformed into clear insights."
     for i in range(FRAMES):
-        im = base_image(900, 260)
+        im = base_image(900, 280)
         d = ImageDraw.Draw(im)
-        draw_avatar(d, avatar, 36, 55, i)
-        d.text((218, 38), "ARAM MEHRABAN", font=F_TITLE, fill=WHITE)
-        d.text((220, 82), "GEOINFORMATION  /  DATA INTELLIGENCE", font=F_SMALL, fill=TEAL)
-        # Title in a bordered box, revealed like a terminal/typewriter.
-        d.rounded_rectangle((215, 108, 865, 151), radius=9, fill=PANEL_2, outline=(35, 126, 151), width=2)
-        shown = type_text(title, min(i, TYPE_FRAMES - 1), TYPE_FRAMES)
-        d.text((231, 121), shown, font=F_H3, fill=PALE)
-        if i >= TYPE_FRAMES - 1:
-            d.text((231 + text_width(d, title, F_H3), 121), "▌", font=F_H3, fill=CYAN)
-        d.text((220, 166), subtitle, font=F_SMALL, fill=MUTED)
-        d.text((220, 190), pitch, font=F_BODY, fill=WHITE)
-        d.rounded_rectangle((215, 220, 865, 246), radius=8, fill=(9, 29, 45), outline=BORDER, width=1)
-        d.text((232, 226), "GITHUB  ·  LINKEDIN  ·  EMAIL", font=F_SMALL, fill=TEAL)
-        # Moving scan line crosses the text panel and photo.
-        x = 225 + int(((i - 8) % 16) / 15 * 630) if i >= 8 else 225
-        im = add_glow_scan(im, x, 28, 248, TEAL, 2)
+        draw_avatar(d, avatar, 37, 61, i)
+        d.text((230, 42), "ARAM MEHRABAN", font=load_font(37, True), fill=WHITE)
+        d.text((232, 93), "GEOINFORMATION  /  DATA INTELLIGENCE", font=F_H3, fill=TEAL)
+        # Type once, then leave the full message readable for the rest of the loop.
+        shown = type_text(title, min(i + 6, 17), 18)
+        title_color = PALE if i >= 12 else (125 + min(i + 6, 17) * 7, 205 + min(i + 6, 17) * 2, 214 + min(i + 6, 17) * 2)
+        d.rounded_rectangle((228, 121, 865, 166), radius=10, fill=PANEL_2, outline=(35, 126, 151), width=1)
+        d.text((246, 132), shown, font=load_font(21, True), fill=title_color)
+        if i >= 12:
+            d.text((246 + text_width(d, title, load_font(21, True)), 132), "▌", font=F_H3, fill=CYAN)
+        d.text((232, 181), subtitle, font=load_font(14, True), fill=PALE)
+        d.text((232, 207), pitch, font=F_BODY, fill=MUTED)
+        # Strong but restrained, slowly pulsing contact labels. Real links sit below the image in README.
+        label_color = WHITE if (i // 5) % 2 == 0 else PALE
+        d.rounded_rectangle((228, 233, 865, 263), radius=8, fill=(9, 29, 45), outline=BORDER, width=1)
+        centered(d, 546, 240, "GITHUB   ·   LINKEDIN   ·   EMAIL", load_font(15, True), label_color)
         frames.append(im)
     save_gif(frames, "animated-header.gif")
 
 
 def make_about() -> None:
-    p1 = "I am a GIS and Geospatial Data professional with an engineering background, specializing in geospatial data processing, spatial analysis, spatial databases, Python programming, and data-driven solutions."
-    p2 = "My work combines GIS technologies, Python, SQL, PostgreSQL/PostGIS, and Business Intelligence to transform complex geospatial and business datasets into meaningful insights."
-    p3 = "I am particularly interested in building reproducible analytical workflows, automating data processing, developing spatial databases, and creating interactive data visualizations."
-    full = p1 + "  " + p2 + "  " + p3
-    lines = wrap_to_lines(full, 112)
+    paragraphs = [
+        "I am a GIS and Geospatial Data professional with an engineering background, specializing in geospatial data processing, spatial analysis, spatial databases and Python programming.",
+        "My work combines QGIS, ArcGIS Pro, Python, SQL, PostgreSQL/PostGIS and Business Intelligence to turn complex spatial and business datasets into meaningful insights.",
+        "I am interested in reproducible analytical workflows, data automation, spatial data platforms and clear, interactive visualizations.",
+    ]
+    full = "  ".join(paragraphs)
+    total_type = 21
     frames = []
-    total_type = 18
-    for i in range(32):
-        im = base_image(900, 255)
+    for i in range(FRAMES):
+        im = base_image(900, 265)
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle((22, 20, 878, 234), radius=16, fill=PANEL, outline=BORDER, width=2)
-        d.text((43, 37), "// ABOUT ME  |  PROFILE INITIALIZATION", font=F_H3, fill=CYAN)
-        typed = type_text(full, min(i, total_type - 1), total_type)
-        # Draw as three paragraphs while typing, then display complete text.
+        d.rounded_rectangle((22, 17, 878, 247), radius=16, fill=PANEL, outline=BORDER, width=2)
+        # Header is part of the textbox; low-contrast digital fade ends in a stable bright state.
+        blend = 0.35 + 0.65 * min(1.0, i / max(1, total_type - 1))
+        hdr = tuple(int(DIM[j] * (1 - blend) + CYAN[j] * blend) for j in range(3))
+        d.text((43, 34), "// ABOUT ME  |  PROFILE INITIALIZATION", font=F_H3, fill=hdr)
+        typed = type_text(full, min(i + 1, total_type - 1), total_type)
         cursor = 0
-        y = 78
-        for paragraph in (p1, p2, p3):
+        y = 76
+        for paragraph in paragraphs:
             part = typed[cursor:cursor + len(paragraph)]
             cursor += len(paragraph) + 2
-            plines = wrap_to_lines(part, 112)
-            for line in plines:
-                d.text((44, y), line, font=F_BODY, fill=WHITE)
+            for line in wrap_to_lines(part, 100):
+                d.text((44, y), line, font=load_font(14), fill=WHITE)
                 y += 22
-            y += 9
+            y += 8
         if i < total_type - 1:
-            d.text((44, min(211, y + 1)), "▌", font=F_BODY, fill=TEAL)
-        else:
-            scan_y = 68 + int(((i - total_type) / max(1, 32 - total_type - 1)) * 150)
-            im = add_horizontal_glow(im, scan_y, 28, 872)
+            d.text((44, min(226, y + 1)), "▌", font=load_font(14), fill=TEAL)
         frames.append(im)
     save_gif(frames, "animated-about.gif")
 
@@ -331,20 +333,26 @@ def make_focus() -> None:
     ]
     frames = []
     for i in range(FRAMES):
-        im = base_image(900, 190)
+        im = base_image(900, 180)
         d = ImageDraw.Draw(im)
-        d.text((30, 20), "// PROFESSIONAL FOCUS", font=F_H3, fill=CYAN)
+        active = (i // 12) % len(items)
         for idx, (title, tools, desc) in enumerate(items):
-            x = 28 + idx * 290
-            y = 59
-            d.rounded_rectangle((x, y, x + 270, 162), radius=12, fill=PANEL, outline=TEAL if idx == i % 3 else BORDER, width=3 if idx == i % 3 else 1)
-            d.text((x + 16, y + 15), f"0{idx + 1}  /  {title}", font=F_H3, fill=PALE if idx == i % 3 else CYAN)
-            d.text((x + 16, y + 45), tools, font=F_SMALL, fill=WHITE)
-            d.text((x + 16, y + 70), desc, font=F_TINY, fill=MUTED)
-            if idx == i % 3:
-                xx = x + 10 + int((i % 8) / 7 * 240)
-                d.rounded_rectangle((xx, 147, xx + 34, 151), radius=2, fill=TEAL)
-        im = add_glow_scan(im, 30 + int(i / (FRAMES - 1) * 840), 48, 177, TEAL, 2)
+            x, y = 28 + idx * 290, 28
+            selected = idx == active
+            pulse = 0.5 + 0.5 * math.sin((i % 12) / 11 * math.pi)
+            if selected:
+                fill = (int(17 + 10 * pulse), int(62 + 20 * pulse), int(77 + 25 * pulse))
+                outline = TEAL
+            else:
+                fill, outline = PANEL, BORDER
+            d.rounded_rectangle((x, y, x + 270, 151), radius=13, fill=fill, outline=outline,
+                                width=2 if selected else 1)
+            d.text((x + 16, y + 18), f"0{idx + 1}  /  {title}", font=F_H3,
+                   fill=WHITE if selected else MUTED)
+            d.text((x + 16, y + 57), tools, font=F_SMALL,
+                   fill=PALE if selected else DIM)
+            d.text((x + 16, y + 91), desc, font=F_TINY,
+                   fill=WHITE if selected else MUTED)
         frames.append(im)
     save_gif(frames, "animated-focus.gif")
 
@@ -358,20 +366,21 @@ def make_workflow() -> None:
     ]
     frames = []
     for i in range(FRAMES):
-        im = base_image(900, 174)
+        im = base_image(900, 164)
         d = ImageDraw.Draw(im)
-        d.text((28, 16), "// DATA-TO-INSIGHT PIPELINE", font=F_H3, fill=CYAN)
+        active = (i // 9) % len(cards)
         for idx, (title, detail) in enumerate(cards):
             x = 22 + idx * 220
-            active = (i // 6) % 4 == idx
-            d.rounded_rectangle((x, 55, x + 200, 140), radius=12, fill=PANEL_2 if active else PANEL, outline=TEAL if active else BORDER, width=3 if active else 1)
-            d.text((x + 13, 69), f"0{idx + 1}", font=F_SMALL, fill=TEAL)
-            d.text((x + 46, 68), title, font=F_H3, fill=WHITE if active else MUTED)
-            d.text((x + 13, 103), detail, font=F_TINY, fill=PALE if active else MUTED)
-        px = 47 + int(i / (FRAMES - 1) * 805)
-        d.ellipse((px - 8, 145, px + 8, 161), fill=(20, 91, 112), outline=CYAN, width=1)
-        d.ellipse((px - 3, 150, px + 3, 156), fill=PALE)
-        im = add_horizontal_glow(im, 153, 28, 872)
+            selected = idx == active
+            d.rounded_rectangle((x, 30, x + 200, 132), radius=12,
+                                fill=PANEL_2 if selected else PANEL,
+                                outline=TEAL if selected else BORDER,
+                                width=2 if selected else 1)
+            d.text((x + 14, 45), f"0{idx + 1}", font=F_H3, fill=TEAL if selected else DIM)
+            d.text((x + 48, 47), title, font=F_H3,
+                   fill=WHITE if selected else MUTED)
+            d.text((x + 14, 87), detail, font=F_TINY,
+                   fill=PALE if selected else DIM)
         frames.append(im)
     save_gif(frames, "animated-workflow.gif")
 
@@ -379,18 +388,24 @@ def make_workflow() -> None:
 def make_stack() -> None:
     tools = ["Python", "SQL", "QGIS", "ArcGIS Pro", "ArcGIS Online", "GeoPandas", "Shapely", "Rasterio", "ArcPy", "Pandas", "NumPy", "PostgreSQL", "PostGIS", "Power BI", "Power Query", "DAX", "Excel", "Tableau", "Streamlit", "GitHub Actions"]
     frames = []
-    for i in range(FRAMES):
-        im = base_image(900, 238)
+    # Each chip lights in sequence; earlier selections remain illuminated until the cycle restarts.
+    total_frames = 72
+    for i in range(total_frames):
+        im = base_image(900, 230)
         d = ImageDraw.Draw(im)
-        d.text((28, 18), "// TECHNOLOGY STACK  |  TOOLSET", font=F_H3, fill=CYAN)
+        selected_count = min(len(tools), (i // 3) + 1)
         for n, tool in enumerate(tools):
             row, col = divmod(n, 5)
-            x, y = 28 + col * 171, 53 + row * 42
-            active = (n == (i // 2) % len(tools))
-            d.rounded_rectangle((x, y, x + 157, y + 29), radius=7, fill=PANEL_2 if active else PANEL, outline=TEAL if active else BORDER, width=2 if active else 1)
-            d.ellipse((x + 10, y + 11, x + 18, y + 19), fill=TEAL if active else CYAN)
-            d.text((x + 27, y + 8), tool, font=F_SMALL, fill=WHITE if active else MUTED)
-        im = add_glow_scan(im, 25 + int(i / (FRAMES - 1) * 850), 44, 225, CYAN, 2)
+            x, y = 28 + col * 171, 27 + row * 47
+            selected = n < selected_count
+            d.rounded_rectangle((x, y, x + 157, y + 33), radius=8,
+                                fill=PANEL_2 if selected else PANEL,
+                                outline=TEAL if selected else BORDER,
+                                width=2 if selected else 1)
+            dot = TEAL if selected else DIM
+            d.ellipse((x + 11, y + 12, x + 20, y + 21), fill=dot)
+            d.text((x + 29, y + 8), tool, font=F_SMALL,
+                   fill=WHITE if selected else MUTED)
         frames.append(im)
     save_gif(frames, "animated-stack.gif")
 
@@ -407,77 +422,103 @@ def make_core_technologies() -> None:
     ]
     frames = []
     for i in range(FRAMES):
-        im = base_image(900, 310)
+        im = base_image(900, 276)
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle((24, 16, 876, 292), radius=14, fill=PANEL, outline=BORDER, width=2)
-        d.text((44, 30), "// CORE TECHNOLOGIES", font=F_H3, fill=CYAN)
-        d.text((46, 57), "AREA", font=F_TINY, fill=TEAL)
-        d.text((280, 57), "TECHNOLOGIES", font=F_TINY, fill=TEAL)
-        d.line((43, 76, 855, 76), fill=BORDER, width=1)
-        active = (i // 3) % len(rows)
+        d.rounded_rectangle((24, 14, 876, 260), radius=14, fill=PANEL, outline=BORDER, width=1)
+        active = (i // 5) % len(rows)
         for idx, (area, technology) in enumerate(rows):
-            y = 88 + idx * 27
+            y = 34 + idx * 31
             if idx == active:
-                d.rounded_rectangle((39, y - 4, 859, y + 21), radius=5, fill=PANEL_2, outline=(25, 115, 139), width=1)
-            d.text((51, y), area, font=F_SMALL, fill=PALE if idx == active else MUTED)
-            d.text((280, y), technology, font=F_SMALL, fill=WHITE if idx == active else MUTED)
-        im = add_glow_scan(im, 34 + int(i / (FRAMES - 1) * 830), 17, 290, TEAL, 2)
+                # Text itself grows and brightens; no moving selection box or scan line.
+                d.text((46, y - 1), area, font=load_font(16, True), fill=PALE)
+                d.text((292, y - 1), technology, font=load_font(16, True), fill=WHITE)
+            else:
+                d.text((49, y + 2), area, font=F_SMALL, fill=MUTED)
+                d.text((292, y + 2), technology, font=F_SMALL, fill=PALE)
         frames.append(im)
     save_gif(frames, "animated-core-technologies.gif")
 
 
 def make_stats(profile: dict[str, Any]) -> None:
+    if not profile.get("stats_available", False):
+        im = base_image(900, 222)
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((22, 15, 878, 207), radius=14, fill=PANEL, outline=BORDER, width=1)
+        d.text((42, 29), "GITHUB PROFILE METRICS", font=F_H3, fill=CYAN)
+        centered(d, 450, 94, "Live GitHub API data is currently unavailable.", F_H3, PALE)
+        centered(d, 450, 126, "The scheduled GitHub Actions workflow will refresh this panel when access succeeds.", F_SMALL, MUTED)
+        save_gif([im] * FRAMES, "animated-github-stats.gif")
+        return
+
     metrics = [
-        ("PUBLIC REPOS", profile.get("public_repos", 0)),
-        ("FOLLOWERS", profile.get("followers", 0)),
-        ("STARS", profile.get("stars", 0)),
-        ("FORKS", profile.get("forks", 0)),
+        ("PUBLIC REPOS", int(profile.get("public_repos", 0))),
+        ("FOLLOWERS", int(profile.get("followers", 0))),
+        ("STARS", int(profile.get("stars", 0))),
+        ("FORKS", int(profile.get("forks", 0))),
     ]
-    maxv = max([v for _, v in metrics] + [1])
+    if profile.get("commits") is not None:
+        metrics.append(("COMMITS", int(profile["commits"])))
+    if profile.get("pull_requests") is not None:
+        metrics.append(("PULL REQUESTS", int(profile["pull_requests"])))
+
+    max_log = max([math.log1p(value) for _, value in metrics] + [1.0])
+    span = 756 / max(1, len(metrics) - 1)
+    points = []
+    for idx, (label, value) in enumerate(metrics):
+        x = int(72 + idx * span)
+        y = int(122 - (math.log1p(value) / max_log) * 55) if value else 122
+        points.append((x, y, label, value))
+
+    step = max(1, (FRAMES - 10) // max(1, len(points) - 1))
     frames = []
     for i in range(FRAMES):
-        im = base_image(900, 205)
+        im = base_image(900, 222)
         d = ImageDraw.Draw(im)
-        d.text((28, 18), "// GITHUB STATISTICS  |  LIVE PROFILE API", font=F_H3, fill=CYAN)
-        for idx, (label, value) in enumerate(metrics):
-            x = 63 + idx * 215
-            progress = min(1, (i / 9))
-            shown = round(value * progress)
-            bar_h = 78 * (shown / maxv if maxv else 0)
-            d.rounded_rectangle((x, 57, x + 130, 148), radius=9, fill=PANEL, outline=BORDER, width=1)
-            d.rounded_rectangle((x + 18, 137 - bar_h, x + 112, 137), radius=5, fill=CYAN if idx % 2 == 0 else TEAL)
-            d.text((x + 18, 66), f"{shown:,}", font=F_H2, fill=WHITE)
-            d.text((x + 18, 158), label, font=F_SMALL, fill=MUTED)
-        d.text((28, 185), "Refreshed by GitHub Actions  ·  Values represent public profile data", font=F_TINY, fill=MUTED)
-        im = add_glow_scan(im, 38 + int(i / (FRAMES - 1) * 820), 45, 174, TEAL, 2)
+        d.rounded_rectangle((22, 15, 878, 207), radius=14, fill=PANEL, outline=BORDER, width=1)
+        d.text((42, 29), "GITHUB PROFILE METRICS", font=F_H3, fill=CYAN)
+        d.line((54, 125, 846, 125), fill=(31, 59, 75), width=1)
+        revealed = min(len(points) - 1, i // step)
+        for idx in range(revealed):
+            x1, y1 = points[idx][0], points[idx][1]
+            x2, y2 = points[idx + 1][0], points[idx + 1][1]
+            d.line((x1, y1, x2, y2), fill=CYAN if idx % 2 == 0 else TEAL, width=3)
+        for idx, (x, y, label, value) in enumerate(points):
+            shown = idx <= revealed
+            color = PALE if shown else DIM
+            d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=TEAL if shown else BORDER,
+                      outline=WHITE if shown else DIM, width=1)
+            number = f"{value:,}"
+            d.text((x - text_width(d, number, load_font(16, True)) / 2, 145),
+                   number, font=load_font(16, True), fill=WHITE if shown else MUTED)
+            label_font = load_font(9 if len(points) > 4 else 10, True)
+            d.text((x - text_width(d, label, label_font) / 2, 175), label,
+                   font=label_font, fill=color)
         frames.append(im)
     save_gif(frames, "animated-github-stats.gif")
-
-
 def make_languages(profile: dict[str, Any]) -> None:
     languages = profile.get("languages") or []
-    if not languages:
-        languages = [("No public language data", 100.0)]
-    languages = languages[:7]
-    frames = []
+    palette = [CYAN, TEAL, (118, 225, 203), (93, 179, 218), (153, 202, 242), (106, 209, 184), (175, 226, 218)]
     maxv = max([v for _, v in languages] + [1])
+    frames = []
     for i in range(FRAMES):
         im = base_image(900, 250)
         d = ImageDraw.Draw(im)
-        d.text((28, 18), "// PROGRAMMING LANGUAGES  |  REPOSITORY CODE VOLUME", font=F_H3, fill=CYAN)
+        d.rounded_rectangle((22, 14, 878, 235), radius=14, fill=PANEL, outline=BORDER, width=1)
+        d.text((42, 28), "PROGRAMMING LANGUAGES  /  PUBLIC REPOSITORY CODE VOLUME", font=F_H3, fill=CYAN)
+        growth = min(1.0, (i + 1) / 10.0)
+        if not languages:
+            centered(d, 450, 114, "Public language data is currently unavailable.", F_H3, PALE)
+            centered(d, 450, 144, "The chart will refresh when GitHub API access succeeds.", F_SMALL, MUTED)
         for idx, (name, value) in enumerate(languages):
-            y = 58 + idx * 25
-            d.text((31, y), name[:20], font=F_SMALL, fill=WHITE)
-            x0, x1 = 245, 785
-            d.rounded_rectangle((x0, y + 1, x1, y + 15), radius=6, fill=(20, 48, 65))
-            wave = 0.94 + 0.06 * math.sin((i / FRAMES * math.tau) + idx * 0.75)
-            grow = min(1, (i + 1) / 9)
-            width = max(3, int((x1 - x0) * (value / maxv) * wave * grow))
-            color = CYAN if idx % 2 == 0 else TEAL
-            d.rounded_rectangle((x0, y + 1, x0 + width, y + 15), radius=6, fill=color)
+            y = 65 + idx * 22
+            color = palette[idx % len(palette)]
+            d.ellipse((43, y + 2, 54, y + 13), fill=color)
+            d.text((67, y), name[:22], font=F_SMALL, fill=WHITE)
+            x0, x1 = 270, 785
+            d.rounded_rectangle((x0, y + 1, x1, y + 14), radius=6, fill=(20, 48, 65))
+            width = max(3, int((x1 - x0) * (value / maxv) * growth))
+            d.rounded_rectangle((x0, y + 1, x0 + width, y + 14), radius=6, fill=color)
             d.text((810, y), f"{value:.1f}%", font=F_SMALL, fill=PALE)
-        d.text((30, 226), "Bars animate from zero to the latest language distribution", font=F_TINY, fill=MUTED)
-        im = add_glow_scan(im, 235 + int(i / (FRAMES - 1) * 560), 48, 224, TEAL, 2)
         frames.append(im)
     save_gif(frames, "animated-languages.gif")
 
@@ -491,24 +532,30 @@ def make_contributions(profile: dict[str, Any]) -> None:
     for i in range(FRAMES):
         im = base_image(900, 190)
         d = ImageDraw.Draw(im)
-        d.text((28, 17), "// GITHUB CONTRIBUTION CALENDAR", font=F_H3, fill=CYAN)
+        d.rounded_rectangle((22, 13, 878, 177), radius=14, fill=PANEL, outline=BORDER, width=1)
+        d.text((42, 26), "GITHUB CONTRIBUTION CALENDAR", font=F_H3, fill=CYAN)
+        source_days = days[-364:] if days else []
+        for index in range(364):
+            col, row = divmod(index, 7)
+            x, y = 40 + col * 15, 55 + row * 14
+            day = source_days[index] if index < len(source_days) else None
+            base = level_fill.get(day.get("contributionLevel", "NONE"), level_fill["NONE"]) if day else level_fill["NONE"]
+            # A small runner travels through the cells like a restrained pixel game.
+            runner = (i * 1) % 364
+            distance = (index - runner) % 364
+            if distance == 0:
+                d.rounded_rectangle((x - 2, y - 2, x + 12, y + 12), radius=3,
+                                    fill=(30, 112, 132), outline=WHITE, width=1)
+            elif distance in (1, 2):
+                base = tuple(min(255, int(c * (1.2 if distance == 1 else 1.08))) for c in base)
+            d.rounded_rectangle((x, y, x + 9, y + 9), radius=2, fill=base)
         if days:
-            # Render up to the latest 52 weeks of verified GraphQL data.
-            for index, day in enumerate(days[-364:]):
-                col, row = divmod(index, 7)
-                x, y = 30 + col * 15, 53 + row * 15
-                color = level_fill.get(day.get("contributionLevel", "NONE"), level_fill["NONE"])
-                d.rounded_rectangle((x, y, x + 10, y + 10), radius=2, fill=color)
             total = int(calendar.get("totalContributions", 0))
-            d.text((30, 169), f"{total:,} contributions in the last year  ·  Verified GitHub GraphQL data", font=F_SMALL, fill=PALE)
+            d.text((40, 160), f"{total:,} contributions in the last year  ·  Verified GitHub GraphQL data",
+                   font=load_font(12, True), fill=PALE)
         else:
-            for col in range(52):
-                for row in range(7):
-                    x, y = 30 + col * 15, 53 + row * 15
-                    d.rounded_rectangle((x, y, x + 10, y + 10), radius=2, fill=level_fill["NONE"])
-            d.text((30, 169), "Contribution counts require PROFILE_TOKEN (GraphQL). Calendar scan animation is active.", font=F_SMALL, fill=MUTED)
-        scan_x = 28 + int(i / (FRAMES - 1) * 820)
-        im = add_glow_scan(im, scan_x, 46, 165, TEAL, 3)
+            d.text((40, 160), "Contribution counts unavailable — configure PROFILE_TOKEN for verified GraphQL data.",
+                   font=load_font(11, True), fill=MUTED)
         frames.append(im)
     save_gif(frames, "animated-contributions.gif")
 
@@ -523,20 +570,17 @@ def make_quote() -> None:
         "Measure twice, reproject once.",
         "Keep calm and check your CRS.",
     ]
-    today_index = datetime.now(timezone.utc).date().toordinal() % len(quotes)
-    quote = quotes[today_index]
+    quote = quotes[datetime.now(timezone.utc).date().toordinal() % len(quotes)]
     frames = []
-    for i in range(28):
-        im = base_image(900, 135)
+    for i in range(FRAMES):
+        im = base_image(900, 140)
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle((22, 18, 878, 116), radius=14, fill=PANEL, outline=BORDER, width=2)
-        d.text((42, 32), "// DAILY GIS & DEVELOPER THOUGHT", font=F_H3, fill=CYAN)
-        shown = type_text(quote, min(i, 17), 18)
-        d.text((43, 67), f'"{shown}"', font=F_H2, fill=WHITE)
-        d.text((43, 96), "DATA  ·  SPATIAL THINKING  ·  CURIOSITY", font=F_TINY, fill=TEAL)
-        if i >= 18:
-            x = 35 + int((i - 18) / 9 * 825)
-            im = add_glow_scan(im, x, 25, 108, TEAL, 2)
+        d.rounded_rectangle((22, 14, 878, 122), radius=14, fill=PANEL, outline=BORDER, width=1)
+        d.text((42, 27), "DAILY GIS & DEVELOPER THOUGHT", font=F_H3, fill=CYAN)
+        shown = type_text(quote, min(i + 5, 19), 20)
+        text_color = (TEAL if (i // 4) % 2 == 0 else PALE) if i < 20 else WHITE
+        d.text((43, 66), f"{shown}", font=F_H2, fill=text_color)
+        d.text((43, 101), "DATA  ·  SPATIAL THINKING  ·  CURIOSITY", font=F_TINY, fill=TEAL)
         frames.append(im)
     save_gif(frames, "animated-quote.gif")
 
@@ -544,11 +588,18 @@ def make_quote() -> None:
 def make_projects_heading() -> None:
     frames = []
     for i in range(FRAMES):
-        im = base_image(900, 74)
+        im = base_image(900, 82)
         d = ImageDraw.Draw(im)
-        d.text((30, 24), "// FEATURED PROJECTS", font=F_H2, fill=WHITE)
-        d.text((305, 28), "GIS  ·  DATA ENGINEERING  ·  BUSINESS INTELLIGENCE", font=F_SMALL, fill=TEAL)
-        im = add_glow_scan(im, 25 + int(i / (FRAMES - 1) * 850), 5, 68, CYAN, 2)
+        d.rounded_rectangle((18, 12, 882, 70), radius=12, fill=PANEL, outline=BORDER, width=1)
+        d.text((35, 20), "FEATURED PROJECTS", font=F_H2, fill=WHITE)
+        # Highlight the professional domains in a slow, restrained digital pulse.
+        colors = [CYAN, TEAL, PALE, (121, 199, 222)]
+        labels = ["GIS", "SPATIAL DATA", "DATA ENGINEERING", "BUSINESS INTELLIGENCE"]
+        x = 282
+        for idx, label in enumerate(labels):
+            color = colors[idx] if ((i // 6) % len(labels)) == idx else MUTED
+            d.text((x, 27), label, font=load_font(11, True), fill=color)
+            x += text_width(d, label, load_font(11, True)) + 15
         frames.append(im)
     save_gif(frames, "animated-projects-heading.gif")
 
@@ -558,37 +609,28 @@ def make_project_card(filename: str, number: str, title: str, description: str, 
     for i in range(FRAMES):
         im = base_image(435, 126)
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle((10, 10, 425, 116), radius=13, fill=PANEL, outline=BORDER, width=1)
+        pulse = 0.5 + 0.5 * math.sin((i / FRAMES) * math.tau)
+        border = tuple(int(BORDER[j] * (1 - pulse * 0.55) + TEAL[j] * (pulse * 0.55)) for j in range(3))
+        d.rounded_rectangle((10, 10, 425, 116), radius=13, fill=PANEL, outline=border, width=2)
         d.rounded_rectangle((11, 11, 17, 115), radius=3, fill=TEAL)
         d.text((30, 23), f"{number}  /  {title}", font=F_H3, fill=WHITE)
-        d.text((30, 54), description[:54], font=F_SMALL, fill=MUTED)
+        d.text((30, 54), description[:56], font=F_SMALL, fill=MUTED)
         d.text((30, 82), stack[:52], font=F_TINY, fill=PALE)
-        x = 20 + int(i / (FRAMES - 1) * 395)
-        im = add_glow_scan(im, x, 12, 114, TEAL, 2)
         frames.append(im)
     save_gif(frames, filename)
 
 
 def make_additional_projects() -> None:
-    items = [
-        ("EMAIL MARKETING ANALYTICS", "Power BI dashboard  ·  User demographics  ·  DAX"),
-        ("CHINOOK DATA ANALYSIS", "SQL  ·  Python  ·  Revenue and customer analysis"),
-        ("GIS TIDAL ZONES ANALYSIS", "GIS  ·  Geospatial data  ·  Coastal environments"),
-        ("PYTHON QR CODE GENERATOR", "Python  ·  QR generation  ·  Configurable exports"),
-    ]
+    """A compact heading panel; project names stay as readable, clickable README text."""
     frames = []
     for i in range(FRAMES):
-        im = base_image(900, 206)
+        im = base_image(900, 92)
         d = ImageDraw.Draw(im)
-        d.text((28, 16), "// ADDITIONAL PUBLIC PROJECTS", font=F_H3, fill=CYAN)
-        for idx, (title, detail) in enumerate(items):
-            y = 52 + idx * 36
-            active = idx == (i // 6) % 4
-            d.rounded_rectangle((28, y, 872, y + 29), radius=7, fill=PANEL_2 if active else PANEL, outline=TEAL if active else BORDER, width=2 if active else 1)
-            d.ellipse((42, y + 10, 51, y + 19), fill=TEAL if active else CYAN)
-            d.text((64, y + 7), title, font=F_SMALL, fill=WHITE if active else MUTED)
-            d.text((360, y + 7), detail, font=F_TINY, fill=PALE if active else MUTED)
-        im = add_glow_scan(im, 25 + int(i / (FRAMES - 1) * 850), 42, 198, TEAL, 2)
+        pulse = 0.18 + 0.12 * (0.5 + 0.5 * math.sin(i / FRAMES * math.tau))
+        border = tuple(int(BORDER[j] * (1 - pulse) + TEAL[j] * pulse) for j in range(3))
+        d.rounded_rectangle((18, 10, 882, 82), radius=13, fill=PANEL, outline=border, width=2)
+        d.text((38, 21), "ADDITIONAL PUBLIC PROJECTS", font=load_font(20, True), fill=WHITE)
+        d.text((40, 55), "POWER BI  ·  SQL  ·  PYTHON  ·  DATA ANALYSIS", font=load_font(11, True), fill=TEAL)
         frames.append(im)
     save_gif(frames, "animated-additional-projects.gif")
 
@@ -596,25 +638,65 @@ def make_additional_projects() -> None:
 def make_connect_button(filename: str, label: str, sublabel: str) -> None:
     frames = []
     for i in range(FRAMES):
-        im = base_image(260, 66)
+        im = base_image(280, 76)
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle((7, 7, 253, 59), radius=12, fill=PANEL, outline=TEAL, width=2)
-        d.text((25, 16), label, font=F_H3, fill=WHITE)
-        d.text((25, 38), sublabel, font=F_TINY, fill=MUTED)
-        im = add_glow_scan(im, 10 + int(i / (FRAMES - 1) * 240), 8, 58, CYAN, 2)
+        pulse = 0.5 + 0.5 * math.sin(i / FRAMES * math.tau)
+        outline = tuple(int(BORDER[j] * (1 - pulse * 0.5) + TEAL[j] * pulse * 0.5) for j in range(3))
+        d.rounded_rectangle((7, 7, 273, 69), radius=12, fill=PANEL, outline=outline, width=2)
+        d.text((24, 15), label, font=load_font(17, True), fill=WHITE)
+        d.text((24, 43), sublabel, font=load_font(11, True), fill=PALE)
         frames.append(im)
     save_gif(frames, filename)
 
 
-def make_footer() -> None:
+def make_certifications() -> None:
+    credentials = [
+        ("Python Institute — PCEP", "Certified Entry-Level Python Programmer"),
+        ("Python Institute — PCAP", "Certified Associate Python Programmer"),
+        ("GIS Akademie Hamburg", "GIS & Geospatial Specialist"),
+        ("BBQ Online-Akademie", "Python Full-Stack Developer & Data Analyst"),
+    ]
     frames = []
     for i in range(FRAMES):
-        im = base_image(900, 104)
+        im = base_image(900, 230)
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle((22, 14, 878, 90), radius=14, fill=PANEL, outline=BORDER, width=2)
-        centered(d, 450, 31, "THANK YOU FOR VISITING MY GITHUB PROFILE", F_H3, WHITE)
-        centered(d, 450, 57, "Turning geospatial and business data into meaningful insights.", F_SMALL, PALE)
-        im = add_glow_scan(im, 25 + int(i / (FRAMES - 1) * 850), 13, 91, TEAL, 2)
+        d.rounded_rectangle((22, 13, 878, 217), radius=14, fill=PANEL, outline=BORDER, width=1)
+        d.text((43, 26), "CERTIFICATIONS  /  PROFESSIONAL DEVELOPMENT", font=F_H3, fill=CYAN)
+        active = (i // 9) % len(credentials)
+        for idx, (name, desc) in enumerate(credentials):
+            y = 57 + idx * 38
+            if idx == active:
+                d.text((45, y), name, font=load_font(17, True), fill=WHITE)
+                d.text((45, y + 20), desc, font=load_font(13, True), fill=PALE)
+            else:
+                d.text((45, y + 2), name, font=load_font(13, True), fill=MUTED)
+                d.text((45, y + 21), desc, font=F_SMALL, fill=DIM)
+        frames.append(im)
+    save_gif(frames, "animated-certifications.gif")
+
+
+def make_connect_heading() -> None:
+    frames = []
+    for i in range(FRAMES):
+        im = base_image(900, 80)
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((18, 11, 882, 69), radius=12, fill=PANEL, outline=BORDER, width=1)
+        centered(d, 450, 21, "CONNECT  /  PROFESSIONAL CONTACT", load_font(22, True), WHITE)
+        centered(d, 450, 49, "GITHUB  ·  LINKEDIN  ·  EMAIL", load_font(12, True), TEAL if (i // 5) % 2 == 0 else PALE)
+        frames.append(im)
+    save_gif(frames, "animated-connect-heading.gif")
+
+
+def make_footer() -> None:
+    frames = []
+    phrase = "THANK YOU FOR VISITING MY GITHUB PROFILE"
+    for i in range(FRAMES):
+        im = base_image(900, 112)
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((22, 12, 878, 100), radius=14, fill=PANEL, outline=BORDER, width=1)
+        shown = type_text(phrase, min(i + 5, 18), 19)
+        color = WHITE if i >= 19 else PALE
+        centered(d, 450, 40, shown, load_font(22, True), color)
         frames.append(im)
     save_gif(frames, "animated-footer.gif")
 
@@ -635,11 +717,13 @@ def main() -> None:
     make_contributions(profile)
     make_quote()
     make_projects_heading()
-    make_project_card("animated-project-hamburg-mobility.gif", "01", "Hamburg Mobility & Urban Data", "Urban mobility and geospatial data platform", "Python · Streamlit · PostgreSQL · PostGIS")
-    make_project_card("animated-project-hamburg-green-space.gif", "02", "Hamburg Green Space Analytics", "Urban green space analysis and GIS workflows", "QGIS · GeoPandas · Python · Spatial SQL")
-    make_project_card("animated-project-adventureworks.gif", "03", "AdventureWorks Analytics", "Sales performance and profitability analysis", "SQL Server · Python · Power BI · DAX")
-    make_project_card("animated-project-telco-churn.gif", "04", "Telco Customer Churn Analytics", "Customer churn, risk factors and revenue impact", "Python · SQL · Pandas · Streamlit")
+    make_project_card("animated-project-hamburg-mobility.gif", "01", "Hamburg Mobility & Urban Data", "Geospatial mobility and urban data platform", "Python · GeoPandas · PostGIS · Streamlit")
+    make_project_card("animated-project-gis-tidal-zones.gif", "02", "GIS Tidal Zones Analysis", "Coastal and tidal-zone spatial analysis", "QGIS · Spatial Analysis · Geodata")
+    make_project_card("animated-project-adventureworks.gif", "03", "AdventureWorks Analytics", "Sales performance and profitability analysis", "SQL · Python · Power BI · DAX")
+    make_project_card("animated-project-telco-churn.gif", "04", "Telco Customer Churn Analytics", "Customer behaviour, churn factors and insights", "SQL Server · Python · Power BI · DAX")
     make_additional_projects()
+    make_certifications()
+    make_connect_heading()
     make_connect_button("animated-connect-github.gif", "GITHUB", "github.com/AramMehraban")
     make_connect_button("animated-connect-linkedin.gif", "LINKEDIN", "linkedin.com/in/AramMehraban")
     make_connect_button("animated-connect-email.gif", "EMAIL", "contact@arammehraban.de")

@@ -1,160 +1,147 @@
 <div align="center">
 
-<img src="assets/animated-header.gif" width="100%" alt="Aram Mehraban — animated GIS and Data Analytics profile header">
+<img src="assets/animated-header.gif" width="100%" alt="Aram Mehraban — GIS, geospatial data analytics, Python, SQL and Power BI">
 
 </div>
 
-## About Me
-
 <div align="center">
 
-<img src="assets/animated-about.gif" width="100%" alt="Animated About Me introduction with typewriter and scanning-light effect">
+<img src="assets/animated-about.gif" width="100%" alt="About Aram Mehraban and professional profile">
 
 </div>
 
-## Professional Focus
-
 <div align="center">
 
-<img src="assets/animated-focus.gif" width="100%" alt="Animated professional focus: geospatial analysis, data engineering, and business intelligence">
+<img src="assets/animated-focus.gif" width="100%" alt="Professional focus across geospatial analysis, data engineering and business intelligence">
 
 </div>
 
-## Data-to-Insight Workflow
-
 <div align="center">
 
-<img src="assets/animated-workflow.gif" width="100%" alt="Animated workflow from data sources through preparation and spatial analysis to visualization">
+<img src="assets/animated-workflow.gif" width="100%" alt="Data-to-insight workflow">
 
 </div>
 
-## Technology Stack
-
 <div align="center">
 
-<img src="assets/animated-stack.gif" width="100%" alt="Animated technology stack with moving light scan">
+<img src="assets/animated-stack.gif" width="100%" alt="Technology stack">
 
 </div>
 
-## Core Technologies
-
 <div align="center">
 
-<img src="assets/animated-core-technologies.gif" width="100%" alt="Core technologies in an animated, scanning-light table">
+<img src="assets/animated-core-technologies.gif" width="100%" alt="Core technologies and technical strengths">
 
 </div>
 
-## GitHub Statistics
-
 <div align="center">
 
-<img src="assets/animated-github-stats.gif" width="100%" alt="Animated GitHub statistics generated from the GitHub API">
+<img src="assets/animated-github-stats.gif" width="100%" alt="GitHub profile statistics displayed as a line chart">
 
 </div>
 
-## Programming Languages
-
 <div align="center">
 
-<img src="assets/animated-languages.gif" width="100%" alt="Animated programming-language distribution chart">
+<img src="assets/animated-languages.gif" width="100%" alt="Programming language distribution from public repositories">
+
+<p><sub><strong>Language proportions use GitHub code-volume data from public repositories sampled by the profile generator. Statistics refresh when the GitHub Actions workflow runs.</strong></sub></p>
 
 </div>
 
-<sub>Language proportions are calculated from the code-volume data returned by GitHub for public repositories sampled by the profile generator. Statistics refresh when the GitHub Actions workflow runs.</sub>
-
-## GitHub Contributions
-
 <div align="center">
 
-<img src="assets/animated-contributions.gif" width="100%" alt="Animated GitHub contribution calendar with scanning-light effect">
+<img src="assets/animated-contributions.gif" width="100%" alt="GitHub contribution calendar using verified data when available">
+
+<p><sub><strong>Contribution counts use verified GitHub GraphQL data when the repository secret <code>PROFILE_TOKEN</code> is configured. Without that secret, counts are shown as unavailable; no contribution data is fabricated.</strong></sub></p>
 
 </div>
 
-<sub>The contribution grid displays verified GitHub GraphQL data when the repository secret `PROFILE_TOKEN` is configured. Without that secret, the panel clearly indicates that contribution counts are unavailable; it does not fabricate contribution data.</sub>
-
-## Daily GIS & Developer Quote
-
 <div align="center">
 
-<img src="assets/animated-quote.gif" width="100%" alt="Animated daily GIS and developer quote with typewriter effect">
+<img src="assets/animated-quote.gif" width="100%" alt="Daily GIS and developer thought">
 
 </div>
 
----
-
-## Featured Projects
-
-Selected work across geospatial analytics, spatial data platforms, business intelligence, and customer analytics. Each animated project card links directly to its GitHub repository.
-
 <div align="center">
 
-<img src="assets/animated-projects-heading.gif" width="100%" alt="Animated Featured Projects heading">
+<img src="assets/animated-projects-heading.gif" width="100%" alt="Featured projects across GIS, spatial data, data engineering and business intelligence">
 
 <table>
   <tr>
     <td align="center" width="50%">
       <a href="https://github.com/AramMehraban/Hamburg_Mobility_Urban_Platform">
-        <img src="assets/animated-project-hamburg-mobility.gif" width="100%" alt="Hamburg Mobility and Urban Data Platform project card">
+        <img src="assets/animated-project-hamburg-mobility.gif" width="100%" alt="Hamburg Mobility and Urban Data Platform">
       </a>
-      <a href="https://hamburg-mobility-aram.streamlit.app/">Live demo</a>
+      <a href="https://hamburg-mobility-aram.streamlit.app/"><strong>Open live demo</strong></a>
     </td>
     <td align="center" width="50%">
-      <a href="https://github.com/AramMehraban/Hamburg_Geospatial_Analytics_Portfolio">
-        <img src="assets/animated-project-hamburg-green-space.gif" width="100%" alt="Hamburg Green Space Analytics project card">
+      <a href="https://github.com/AramMehraban/GIS-Tidal-Zones-Analysis-Project">
+        <img src="assets/animated-project-gis-tidal-zones.gif" width="100%" alt="GIS Tidal Zones Analysis">
       </a>
-      <a href="https://github.com/AramMehraban/Hamburg_Geospatial_Analytics_Portfolio">Repository</a>
+      <a href="https://github.com/AramMehraban/GIS-Tidal-Zones-Analysis-Project"><strong>View repository</strong></a>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <a href="https://github.com/AramMehraban/AdventureWorks-Sales-Profitability-Analytics">
-        <img src="assets/animated-project-adventureworks.gif" width="100%" alt="AdventureWorks Sales and Profitability Analytics project card">
+        <img src="assets/animated-project-adventureworks.gif" width="100%" alt="AdventureWorks Sales and Profitability Analytics">
       </a>
-      <a href="https://adventureworks-sales-analytics.streamlit.app/">Live demo</a>
+      <a href="https://adventureworks-sales-analytics.streamlit.app/"><strong>Open live demo</strong></a>
     </td>
     <td align="center" width="50%">
       <a href="https://github.com/AramMehraban/Telco-Customer-Churn-Analytics-Platform">
-        <img src="assets/animated-project-telco-churn.gif" width="100%" alt="Telco Customer Churn Analytics project card">
+        <img src="assets/animated-project-telco-churn.gif" width="100%" alt="Telco Customer Churn Analytics Platform">
       </a>
-      <a href="https://telco-customer-churn-analysis-platform.streamlit.app/">Live demo</a>
+      <a href="https://telco-customer-churn-analysis-platform.streamlit.app/"><strong>Open live demo</strong></a>
     </td>
   </tr>
 </table>
 
 </div>
 
-## Additional Public Projects
-
 <div align="center">
 
-<img src="assets/animated-additional-projects.gif" width="100%" alt="Animated additional public projects list">
+<img src="assets/animated-additional-projects.gif" width="100%" alt="Additional public projects">
 
 </div>
 
-- [Email Marketing Analytics](https://github.com/AramMehraban/Email_Marketing_Project) — interactive Power BI dashboard covering user demographics, activity status, geographic registration patterns, data cleaning, data modeling, and DAX.
-- [Chinook SQL & Data Analysis](https://github.com/AramMehraban/chinook_data_analysis) — SQL and Python analysis of revenue trends, customer behaviour, genre performance, artist sales, and employee performance.
-- [GIS Tidal Zones Analysis](https://github.com/AramMehraban/GIS-Tidal-Zones-Analysis-Project) — GIS-based tidal-zone analysis using geospatial data, spatial analysis, and mapping for coastal and tidal environments.
-- [Python QR Code Generator](https://github.com/AramMehraban/qr-code-generator) — Python utility for generating QR codes from text and URLs, with configurable output and generation history.
-
-## Certifications & Professional Development
-
-- Python Institute — PCEP (Certified Entry-Level Python Programmer)
-- Python Institute — PCAP (Certified Associate Python Programmer)
-- GIS & Geospatial Specialist — GIS Akademie Hamburg
-- Python Full-Stack Developer & Data Analyst — BBQ Online-Akademie
-
-## Connect
+<table>
+  <tr>
+    <td valign="top" width="50%">
+      <h3><a href="https://github.com/AramMehraban/Email_Marketing_Project">Email Marketing Analytics</a></h3>
+      <p>Interactive Power BI dashboard covering user demographics, activity status, geographic registration patterns, data cleaning, data modeling and DAX.</p>
+    </td>
+    <td valign="top" width="50%">
+      <h3><a href="https://github.com/AramMehraban/chinook_data_analysis">Chinook SQL &amp; Data Analysis</a></h3>
+      <p>SQL and Python analysis of revenue trends, customer behaviour, genre performance, artist sales and employee performance.</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <h3><a href="https://github.com/AramMehraban/qr-code-generator">Python QR Code Generator</a></h3>
+      <p>Python utility for generating QR codes from text and URLs, with configurable output and generation history.</p>
+    </td>
+  </tr>
+</table>
 
 <div align="center">
 
-<a href="https://github.com/AramMehraban"><img src="assets/animated-connect-github.gif" width="31%" alt="Animated GitHub link"></a>
-<a href="https://www.linkedin.com/in/AramMehraban/"><img src="assets/animated-connect-linkedin.gif" width="31%" alt="Animated LinkedIn link"></a>
-<a href="mailto:contact@arammehraban.de"><img src="assets/animated-connect-email.gif" width="31%" alt="Animated email link"></a>
+<img src="assets/animated-certifications.gif" width="100%" alt="Certifications and professional development">
 
 </div>
 
 <div align="center">
 
-<img src="assets/animated-footer.gif" width="100%" alt="Animated profile footer with scanning light">
+<img src="assets/animated-connect-heading.gif" width="100%" alt="Connect and professional contact links">
+
+<a href="https://github.com/AramMehraban"><img src="assets/animated-connect-github.gif" width="31%" alt="GitHub profile link"></a>
+<a href="https://www.linkedin.com/in/AramMehraban/"><img src="assets/animated-connect-linkedin.gif" width="31%" alt="LinkedIn profile link"></a>
+<a href="mailto:contact@arammehraban.de"><img src="assets/animated-connect-email.gif" width="31%" alt="Email contact link"></a>
+
+</div>
+
+<div align="center">
+
+<img src="assets/animated-footer.gif" width="100%" alt="Thank you for visiting my GitHub profile">
 
 </div>

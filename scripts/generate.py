@@ -97,10 +97,10 @@ PROJECTS = [
         "End-to-end geospatial mobility and urban data platform",
     ),
     (
-        "hamburg-green-space",
-        "Hamburg Green Space Analytics",
-        "QGIS • GeoPandas • Spatial SQL",
-        "Urban green space analysis and geospatial workflows",
+        "gis-tidal-zones",
+        "GIS Tidal Zones Analysis",
+        "QGIS • Spatial Analysis • Coastal Geodata",
+        "Tidal-zone analysis and coastal GIS mapping",
     ),
     (
         "adventureworks-analytics",
@@ -114,6 +114,7 @@ PROJECTS = [
         "Python • SQL • Streamlit • Pandas • Plotly",
         "Customer churn analysis, risk factors and revenue impact",
     ),
+
 ]
 
 
