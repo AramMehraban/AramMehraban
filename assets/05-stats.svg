@@ -41,9 +41,9 @@
 
             <rect
                 x="37"
-                y="56.0"
+                y="81.7"
                 width="66"
-                height="79.0"
+                height="53.3"
                 rx="5"
                 fill="#087e8b"
                 opacity="0.92"
@@ -70,9 +70,9 @@
 
             <rect
                 x="182"
-                y="105.9"
+                y="112.4"
                 width="66"
-                height="29.1"
+                height="22.6"
                 rx="5"
                 fill="#22b8cf"
                 opacity="0.92"
@@ -157,9 +157,9 @@
 
             <rect
                 x="617"
-                y="135.0"
+                y="56.0"
                 width="66"
-                height="0.0"
+                height="79.0"
                 rx="5"
                 fill="#087e8b"
                 opacity="0.92"
@@ -173,7 +173,7 @@
                 font-family="monospace"
                 font-size="14"
                 font-weight="bold"
-            >N/A</text>
+            >80</text>
 
             <text
                 x="650"
@@ -186,9 +186,9 @@
 
             <rect
                 x="762"
-                y="135.0"
+                y="130.0"
                 width="66"
-                height="0.0"
+                height="5.0"
                 rx="5"
                 fill="#22b8cf"
                 opacity="0.92"
@@ -202,7 +202,7 @@
                 font-family="monospace"
                 font-size="14"
                 font-weight="bold"
-            >N/A</text>
+            >0</text>
 
             <text
                 x="795"
