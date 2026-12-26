@@ -3,59 +3,58 @@ name: Update AramMehraban GitHub Profile
 
 on:
   workflow_dispatch:
+
+  schedule:
+    - cron: "17 6 * * *"
+
   push:
     branches:
       - main
+    paths:
+      - "scripts/generate.py"
+      - "requirements.txt"
+      - ".github/workflows/main.yml"
 
 permissions:
   contents: write
 
 jobs:
-  update-profile:
+  generate-profile:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Update profile timestamp
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
         run: |
-          python - <<'PY'
-          from datetime import datetime, timezone
-          from pathlib import Path
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-          readme = Path("README.md")
-          content = readme.read_text(encoding="utf-8")
+      - name: Generate profile assets
+        env:
+          GITHUB_USERNAME: AramMehraban
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+          PROFILE_EMAIL: ${{ secrets.PROFILE_EMAIL }}
+        run: |
+          python scripts/generate.py
 
-          start = "<!-- PROFILE-UPDATE-START -->"
-          end = "<!-- PROFILE-UPDATE-END -->"
-
-          if start not in content or end not in content:
-              raise SystemExit("Profile update markers not found.")
-
-          timestamp = datetime.now(timezone.utc).strftime(
-              "%Y-%m-%d %H:%M UTC"
-          )
-
-          section = (
-              f"{start}\n"
-              f"_Last automated update: {timestamp}_\n"
-              f"{end}"
-          )
-
-          before, remainder = content.split(start, 1)
-          _, after = remainder.split(end, 1)
-
-          readme.write_text(
-              before + section + after,
-              encoding="utf-8"
-          )
-          PY
-
-      - name: Commit and push changes
+      - name: Commit updated SVG files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git diff --cached --quiet || git commit -m "Update GitHub profile timestamp"
-          git push
+
+          git add assets/
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update dynamic profile assets"
+            git push
+          fi
