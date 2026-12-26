@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - main
+      - "scripts/generate_animations.py"
     paths:
       - "README.md"
       - "scripts/generate.py"
@@ -45,6 +46,7 @@ jobs:
           PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
         run: |
           python scripts/generate.py
+          python scripts/generate_animations.py
 
       - name: Commit updated SVG files
         run: |
