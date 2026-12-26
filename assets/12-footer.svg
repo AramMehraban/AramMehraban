@@ -1,0 +1,204 @@
+<svg
+        width="900"
+        height="86"
+        viewBox="0 0 900 86"
+        xmlns="http://www.w3.org/2000/svg"
+    >
+        <rect
+            width="900"
+            height="86"
+            rx="14"
+            fill="#0b1220"
+            stroke="#263b50"
+        />
+
+        <text
+            x="27"
+            y="27"
+            fill="#e6edf3"
+            font-family="monospace"
+            font-size="11.5"
+        >$ python generate.py</text>
+
+
+            <rect
+                x="27"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#087e8b"
+            />
+
+            <rect
+                x="40"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#22b8cf"
+            />
+
+            <rect
+                x="53"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#45d6c5"
+            />
+
+            <rect
+                x="66"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#8be9d0"
+            />
+
+            <rect
+                x="79"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#087e8b"
+            />
+
+            <rect
+                x="92"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#22b8cf"
+            />
+
+            <rect
+                x="105"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#45d6c5"
+            />
+
+            <rect
+                x="118"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#8be9d0"
+            />
+
+            <rect
+                x="131"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#087e8b"
+            />
+
+            <rect
+                x="144"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#22b8cf"
+            />
+
+            <rect
+                x="157"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#45d6c5"
+            />
+
+            <rect
+                x="170"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#8be9d0"
+            />
+
+            <rect
+                x="183"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#087e8b"
+            />
+
+            <rect
+                x="196"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#22b8cf"
+            />
+
+            <rect
+                x="209"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#45d6c5"
+            />
+
+            <rect
+                x="222"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#8be9d0"
+            />
+
+            <rect
+                x="235"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#087e8b"
+            />
+
+            <rect
+                x="248"
+                y="27"
+                width="9"
+                height="9"
+                rx="2"
+                fill="#22b8cf"
+            />
+
+
+        <text
+            x="27"
+            y="59"
+            fill="#22b8cf"
+            font-family="monospace"
+            font-size="11.5"
+            font-weight="bold"
+        >PROFILE BUILD: SUCCESS</text>
+
+        <text
+            x="873"
+            y="59"
+            text-anchor="end"
+            fill="#91a4b7"
+            font-family="monospace"
+            font-size="10"
+        >Updated: 2026-12-26 16:29 UTC</text>
+    </svg>

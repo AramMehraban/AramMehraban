@@ -1,0 +1,50 @@
+<svg
+            width="435"
+            height="94"
+            viewBox="0 0 435 94"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <rect
+                x="0.5"
+                y="0.5"
+                width="434"
+                height="93"
+                rx="11"
+                fill="#ffffff"
+                stroke="#d0dce5"
+            />
+
+            <rect
+                x="1"
+                y="1"
+                width="6"
+                height="92"
+                rx="3"
+                fill="#126477"
+            />
+
+            <text
+                x="20"
+                y="26"
+                fill="#17212b"
+                font-family="monospace"
+                font-size="13"
+                font-weight="bold"
+            >Telco Customer Churn Analytics</text>
+
+            <text
+                x="20"
+                y="49"
+                fill="#596b7b"
+                font-family="monospace"
+                font-size="10.5"
+            >Customer churn analysis, risk factors and revenue impact</text>
+
+            <text
+                x="20"
+                y="73"
+                fill="#087e8b"
+                font-family="monospace"
+                font-size="10.5"
+            >Python • SQL • Streamlit • Pandas • Plotly</text>
+        </svg>

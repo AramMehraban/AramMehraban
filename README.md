@@ -1,123 +1,133 @@
 
 <div align="center">
 
-<img src="assets/header.svg" width="100%" alt="Aram Mehraban GIS and Data Header"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/01-header.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/01-header-light.svg">
+  <img src="assets/01-header.svg" width="100%" alt="Aram Mehraban GIS and Data Analytics">
+</picture>
 
-### GIS & DATA ANALYTICS SPECIALIST
-
-**Geospatial Intelligence · Data Analytics · Python Development**
-
-Turning Geospatial & Business Data into Meaningful Insights.
-
-[Portfolio](https://arammehraban.de) ·
-[LinkedIn](https://www.linkedin.com/) ·
-[Email](mailto:contact@arammehraban.de)
-
-</div>
-
----
-
-<img src="assets/focus.svg" width="100%" alt="Professional Focus"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/02-focus.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/02-focus-light.svg">
+  <img src="assets/02-focus.svg" width="100%" alt="Professional Focus">
+</picture>
 
 ## About Me
 
-I am a GIS and Data Analytics professional with an engineering background, specializing in geospatial data processing, spatial analysis, database technologies, and data-driven solutions.
+GIS and Geospatial Data professional with an engineering background, combining spatial analysis, Python programming, SQL, database technologies and Business Intelligence.
 
-My work combines GIS technologies, Python programming, SQL, and Business Intelligence to transform complex datasets into meaningful insights.
+I work with geospatial and business datasets to build analytical workflows, automate data processing and develop data-driven solutions.
 
-**Professional Interests**
-- Geospatial Data Analysis
-- GIS & Spatial Database Management
-- Python-Based Data Engineering
-- SQL & PostgreSQL
-- Business Intelligence & Data Visualization
-- Urban and Environmental Analytics
+**Professional interests:** GIS · Geospatial Analytics · Python · SQL · PostgreSQL/PostGIS · Power BI
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/03-workflow.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/03-workflow-light.svg">
+  <img src="assets/03-workflow.svg" width="100%" alt="Data Workflow">
+</picture>
 
-<img src="assets/stack.svg" width="100%" alt="Technology Stack"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/04-stack.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/04-stack-light.svg">
+  <img src="assets/04-stack.svg" width="100%" alt="Technology Stack">
+</picture>
 
-## Technology Stack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/05-stats.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/05-stats-light.svg">
+  <img src="assets/05-stats.svg" width="100%" alt="GitHub Statistics">
+</picture>
 
-| Category | Technologies |
-|---|---|
-| GIS | QGIS, ArcGIS Pro, ArcGIS Online |
-| Geospatial Python | GeoPandas, Shapely, Rasterio, ArcPy |
-| Programming | Python, SQL |
-| Data Analytics | Pandas, NumPy |
-| Databases | PostgreSQL, PostGIS |
-| Business Intelligence | Power BI, Tableau |
-| Data Processing | Power Query, DAX |
-| Development | Git, GitHub, VS Code |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/06-languages.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/06-languages-light.svg">
+  <img src="assets/06-languages.svg" width="100%" alt="Programming Languages">
+</picture>
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/07-streak.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/07-streak-light.svg">
+  <img src="assets/07-streak.svg" width="100%" alt="GitHub Contributions">
+</picture>
 
-<img src="assets/stats.svg" width="100%" alt="GitHub Statistics"/>
-
-
-<!-- PROFILE-UPDATE-START -->
-_Last automated update: 2026-12-26 15:19 UTC_
-<!-- PROFILE-UPDATE-END -->
-
-
-## GitHub Statistics
-
-<img src="assets/github-stats.svg" width="100%" alt="GitHub Statistics"/>
-
-<img src="assets/languages.svg" width="100%" alt="Programming Languages"/>
-
-<img src="assets/activity.svg" width="100%" alt="Recent GitHub Activity"/>
-
----
-
-<img src="assets/projects.svg" width="100%" alt="Featured Projects"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/08-quote.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/08-quote-light.svg">
+  <img src="assets/08-quote.svg" width="100%" alt="Daily GIS and Developer Quote">
+</picture>
 
 ## Featured Projects
 
-### 01. Hamburg Mobility & Urban Data Platform
-Geospatial analytics platform for urban mobility data.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/09-projects.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/09-projects-light.svg">
+  <img src="assets/09-projects.svg" width="100%" alt="Featured Projects">
+</picture>
 
-**Python · Streamlit · PostgreSQL · PostGIS · OGC API**
+<a href="https://github.com/AramMehraban/Hamburg_Mobility_Urban_Platform">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/09-project-hamburg-mobility.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/09-project-hamburg-mobility-light.svg">
+    <img src="assets/09-project-hamburg-mobility.svg" width="404" alt="Hamburg Mobility">
+  </picture>
+</a>
+<a href="https://github.com/AramMehraban/Hamburg_Geospatial_Analytics_Portfolio">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/09-project-hamburg-green-space.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/09-project-hamburg-green-space-light.svg">
+    <img src="assets/09-project-hamburg-green-space.svg" width="404" alt="Hamburg Green Space">
+  </picture>
+</a>
+<a href="https://github.com/AramMehraban/AdventureWorks-Sales-Profitability-Analytics">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/09-project-adventureworks-analytics.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/09-project-adventureworks-analytics-light.svg">
+    <img src="assets/09-project-adventureworks-analytics.svg" width="404" alt="AdventureWorks Analytics">
+  </picture>
+</a>
+<a href="https://github.com/AramMehraban/Telco-Customer-Churn-Analytics-Platform">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/09-project-telco-customer-churn.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/09-project-telco-customer-churn-light.svg">
+    <img src="assets/09-project-telco-customer-churn.svg" width="404" alt="Telco Customer Churn">
+  </picture>
+</a>
 
-### 02. Hamburg Green Space Analytics
-Spatial analysis of urban green spaces.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/10-certifications.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/10-certifications-light.svg">
+  <img src="assets/10-certifications.svg" width="100%" alt="Certifications">
+</picture>
 
-**QGIS · GeoPandas · Spatial SQL**
+## Connect
 
-### 03. AdventureWorks Analytics
-Sales and profitability analytics.
+<a href="https://github.com/AramMehraban">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/10-link-github.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/10-link-github-light.svg">
+    <img src="assets/10-link-github.svg" alt="GitHub">
+  </picture>
+</a>
+<a href="https://www.arammehraban.de">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/10-link-portfolio.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/10-link-portfolio-light.svg">
+    <img src="assets/10-link-portfolio.svg" alt="Portfolio">
+  </picture>
+</a>
+<a href="mailto:contact@arammehraban.de">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/10-link-email.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/10-link-email-light.svg">
+    <img src="assets/10-link-email.svg" alt="Email">
+  </picture>
+</a>
 
-**SQL · Power BI · DAX**
-
-### 04. Telco Customer Churn
-Customer behavior and churn analysis.
-
-**Python · Pandas · Data Analytics**
-
-### 05. Japan Earthquake Analytics
-End-to-end earthquake data engineering and geospatial analytics.
-
-**Python · PostgreSQL · SQL · GeoPandas · Tableau**
-
----
-
-<img src="assets/certifications.svg" width="100%" alt="Certifications"/>
-
-## Certifications & Professional Development
-
-- Python Institute — PCEP
-- Python Institute — PCAP
-- GIS & Geospatial Specialist — GIS Akademie Hamburg
-- Python Full-Stack Developer & Data Analyst — BBQ Online-Akademie
-
----
-
-<img src="assets/footer.svg" width="100%" alt="Profile Footer"/>
-
-<div align="center">
-
-**Thank you for visiting my GitHub profile.**
-
-Let's turn data into insights.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/12-footer.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/12-footer-light.svg">
+  <img src="assets/12-footer.svg" width="100%" alt="Profile Footer">
+</picture>
 
 </div>

@@ -1,0 +1,97 @@
+<svg
+        width="900"
+        height="145"
+        viewBox="0 0 900 145"
+        xmlns="http://www.w3.org/2000/svg"
+    >
+        <rect
+            width="900"
+            height="145"
+            rx="14"
+            fill="#ffffff"
+            stroke="#d0dce5"
+        />
+
+        <text
+            x="27"
+            y="30"
+            fill="#087e8b"
+            font-family="monospace"
+            font-size="13"
+            font-weight="bold"
+        >// PROFESSIONAL FOCUS</text>
+
+
+            <circle
+                cx="32"
+                cy="55"
+                r="4"
+                fill="#299bad"
+            />
+
+            <text
+                x="47"
+                y="59"
+                fill="#087e8b"
+                font-family="monospace"
+                font-size="12"
+                font-weight="bold"
+            >Geospatial:</text>
+
+            <text
+                x="170"
+                y="59"
+                fill="#17212b"
+                font-family="monospace"
+                font-size="12"
+            >QGIS, ArcGIS Pro, GeoPandas, ArcPy</text>
+
+            <circle
+                cx="32"
+                cy="84"
+                r="4"
+                fill="#087e8b"
+            />
+
+            <text
+                x="47"
+                y="88"
+                fill="#087e8b"
+                font-family="monospace"
+                font-size="12"
+                font-weight="bold"
+            >Data:</text>
+
+            <text
+                x="170"
+                y="88"
+                fill="#17212b"
+                font-family="monospace"
+                font-size="12"
+            >Python, Pandas, NumPy, SQL, Data Analytics</text>
+
+            <circle
+                cx="32"
+                cy="113"
+                r="4"
+                fill="#126477"
+            />
+
+            <text
+                x="47"
+                y="117"
+                fill="#087e8b"
+                font-family="monospace"
+                font-size="12"
+                font-weight="bold"
+            >BI &amp; Databases:</text>
+
+            <text
+                x="170"
+                y="117"
+                fill="#17212b"
+                font-family="monospace"
+                font-size="12"
+            >Power BI, DAX, PostgreSQL, PostGIS</text>
+
+    </svg>
