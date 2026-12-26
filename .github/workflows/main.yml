@@ -17,18 +17,45 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Update profile timestamp
         run: |
-          echo "GitHub Profile Workflow executed successfully."
-          date -u +"Last update: %Y-%m-%d %H:%M UTC" > .last-update.txt
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          readme = Path("README.md")
+          content = readme.read_text(encoding="utf-8")
+
+          start = "<!-- PROFILE-UPDATE-START -->"
+          end = "<!-- PROFILE-UPDATE-END -->"
+
+          if start not in content or end not in content:
+              raise SystemExit("Profile update markers not found.")
+
+          timestamp = datetime.now(timezone.utc).strftime(
+              "%Y-%m-%d %H:%M UTC"
+          )
+
+          section = (
+              f"{start}\n"
+              f"_Last automated update: {timestamp}_\n"
+              f"{end}"
+          )
+
+          before, remainder = content.split(start, 1)
+          _, after = remainder.split(end, 1)
+
+          readme.write_text(
+              before + section + after,
+              encoding="utf-8"
+          )
+          PY
 
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .last-update.txt
-          git diff --cached --quiet || git commit -m "Update GitHub profile automatically"
+          git add README.md
+          git diff --cached --quiet || git commit -m "Update GitHub profile timestamp"
           git push
