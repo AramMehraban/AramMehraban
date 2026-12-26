@@ -13,6 +13,8 @@
   <img src="assets/02-focus.svg" width="100%" alt="Professional Focus">
 </picture>
 
+</div>
+
 ## About Me
 
 GIS and Geospatial Data professional with an engineering background, combining spatial analysis, Python programming, SQL, database technologies and Business Intelligence.
@@ -20,6 +22,8 @@ GIS and Geospatial Data professional with an engineering background, combining s
 I work with geospatial and business datasets to build analytical workflows, automate data processing and develop data-driven solutions.
 
 **Professional interests:** GIS · Geospatial Analytics · Python · SQL · PostgreSQL/PostGIS · Power BI
+
+<div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/03-workflow.svg">
@@ -57,7 +61,11 @@ I work with geospatial and business datasets to build analytical workflows, auto
   <img src="assets/08-quote.svg" width="100%" alt="Daily GIS and Developer Quote">
 </picture>
 
+</div>
+
 ## Featured Projects
+
+<div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/09-projects.svg">
@@ -100,7 +108,11 @@ I work with geospatial and business datasets to build analytical workflows, auto
   <img src="assets/10-certifications.svg" width="100%" alt="Certifications">
 </picture>
 
+</div>
+
 ## Connect
+
+<div align="center">
 
 <a href="https://github.com/AramMehraban">
   <picture>
@@ -109,11 +121,11 @@ I work with geospatial and business datasets to build analytical workflows, auto
     <img src="assets/10-link-github.svg" alt="GitHub">
   </picture>
 </a>
-<a href="https://www.arammehraban.de">
+<a href="https://www.linkedin.com/in/AramMehraban/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/10-link-portfolio.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/10-link-portfolio-light.svg">
-    <img src="assets/10-link-portfolio.svg" alt="Portfolio">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/10-link-linkedin.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/10-link-linkedin-light.svg">
+    <img src="assets/10-link-linkedin.svg" alt="LinkedIn">
   </picture>
 </a>
 <a href="mailto:contact@arammehraban.de">

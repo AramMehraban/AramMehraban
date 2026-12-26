@@ -1,6 +1,6 @@
 # ============================================================
 # AramMehraban | Dynamic GitHub Profile Generator
-# GIS • Geospatial Analytics • Data Analytics • Python • SQL • BI Reporting • Power BI
+# GIS • Geospatial Analytics • Data Analytics • Python • SQL • BI-Rporting • PowerBI
 #
 # File location:
 # AramMehraban/AramMehraban/generate.py
@@ -45,10 +45,7 @@ TAGLINE = (
 
 GITHUB_URL = f"https://github.com/{USERNAME}"
 
-PORTFOLIO_URL = "https://www.arammehraban.de"
-
-# Add the verified LinkedIn URL later.
-LINKEDIN_URL = os.getenv("LINKEDIN_URL", "").strip()
+LINKEDIN_URL = "https://www.linkedin.com/in/AramMehraban/"
 
 EMAIL = os.getenv(
     "PROFILE_EMAIL",
@@ -2169,22 +2166,13 @@ def get_profile_links(
             theme["accent_primary"],
         ),
         (
-            "portfolio",
-            "Portfolio • Website",
-            PORTFOLIO_URL,
+            "linkedin",
+            "LinkedIn • Connect",
+            LINKEDIN_URL,
             theme["accent_secondary"],
         ),
     ]
 
-    if LINKEDIN_URL:
-        links.append(
-            (
-                "linkedin",
-                "LinkedIn • Connect",
-                LINKEDIN_URL,
-                theme["accent_tertiary"],
-            )
-        )
 
     if EMAIL:
         links.append(
