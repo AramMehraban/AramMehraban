@@ -54,6 +54,12 @@ My work combines GIS technologies, Python programming, SQL, and Business Intelli
 
 <img src="assets/stats.svg" width="100%" alt="GitHub Statistics"/>
 
+
+<!-- PROFILE-UPDATE-START -->
+_Last automated update: Pending_
+<!-- PROFILE-UPDATE-END -->
+
+
 ## GitHub Statistics
 
 <img src="assets/github-stats.svg" width="100%" alt="GitHub Statistics"/>
