@@ -838,7 +838,7 @@
                 width="11"
                 height="11"
                 rx="2"
-                fill="#087e8b"
+                fill="#299bad"
             />
 
             <rect
@@ -939,7 +939,7 @@
                     fill="#17212b"
                     font-family="monospace"
                     font-size="11.5"
-                >Jupyter Notebook — 91%</text>
+                >Jupyter Notebook — 90%</text>
 
                 <rect
                     x="610"
@@ -956,7 +956,7 @@
                     fill="#17212b"
                     font-family="monospace"
                     font-size="11.5"
-                >Python — 8%</text>
+                >Python — 9%</text>
 
                 <rect
                     x="345"
