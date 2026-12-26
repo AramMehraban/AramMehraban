@@ -1,4 +1,3 @@
-
 name: Update AramMehraban GitHub Profile
 
 on:
@@ -11,10 +10,10 @@ on:
   push:
     branches:
       - main
-      - "scripts/generate_animations.py"
     paths:
       - "README.md"
       - "scripts/generate.py"
+      - "scripts/generate_animations.py"
       - "requirements.txt"
       - ".github/workflows/main.yml"
 
@@ -39,25 +38,29 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate profile assets
+      - name: Generate SVG profile assets
         env:
           GITHUB_USERNAME: AramMehraban
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
-        run: |
-          python scripts/generate.py
-          python scripts/generate_animations.py
+          PROFILE_EMAIL: ${{ secrets.PROFILE_EMAIL }}
+        run: python scripts/generate.py
 
-      - name: Commit updated SVG files
+      - name: Generate animated profile assets
+        env:
+          GITHUB_USERNAME: AramMehraban
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+        run: python scripts/generate_animations.py
+
+      - name: Commit generated assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           git add assets/
-
           if git diff --cached --quiet; then
-            echo "No changes to commit."
+            echo "No generated asset changes to commit."
           else
-            git commit -m "chore: update dynamic profile assets"
+            git commit -m "chore: refresh animated GitHub profile assets"
             git push
           fi
