@@ -41,9 +41,9 @@
 
             <rect
                 x="37"
-                y="81.9"
+                y="82.1"
                 width="66"
-                height="53.1"
+                height="52.9"
                 rx="5"
                 fill="#087e8b"
                 opacity="0.92"
@@ -173,7 +173,7 @@
                 font-family="monospace"
                 font-size="14"
                 font-weight="bold"
-            >82</text>
+            >83</text>
 
             <text
                 x="650"

@@ -919,7 +919,7 @@
                 width="11"
                 height="11"
                 rx="2"
-                fill="#8be9d0"
+                fill="#45d6c5"
             />
 
 
@@ -956,7 +956,7 @@
                     fill="#e6edf3"
                     font-family="monospace"
                     font-size="11.5"
-                >Python — 9%</text>
+                >Python — 10%</text>
 
                 <rect
                     x="345"
@@ -973,7 +973,7 @@
                     fill="#e6edf3"
                     font-family="monospace"
                     font-size="11.5"
-                >TSQL — 1%</text>
+                >TSQL — 0%</text>
 
 
         <text
