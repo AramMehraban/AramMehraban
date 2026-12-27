@@ -829,7 +829,7 @@
                 width="11"
                 height="11"
                 rx="2"
-                fill="#22b8cf"
+                fill="#45d6c5"
             />
 
             <rect
@@ -919,7 +919,7 @@
                 width="11"
                 height="11"
                 rx="2"
-                fill="#45d6c5"
+                fill="#8be9d0"
             />
 
 
@@ -939,7 +939,7 @@
                     fill="#e6edf3"
                     font-family="monospace"
                     font-size="11.5"
-                >Jupyter Notebook — 90%</text>
+                >Jupyter Notebook — 89%</text>
 
                 <rect
                     x="610"
@@ -973,7 +973,7 @@
                     fill="#e6edf3"
                     font-family="monospace"
                     font-size="11.5"
-                >TSQL — 0%</text>
+                >TSQL — 1%</text>
 
 
         <text
