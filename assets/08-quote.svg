@@ -29,7 +29,7 @@
                 font-family="monospace"
                 font-size="12"
                 font-style="italic"
-            >&quot;Not every pattern is visible. Sometimes you need a spatial query.&quot;</text>
+            >&quot;From coordinates to conclusions — that&#x27;s the power of GIS.&quot;</text>
 
 
         <text
@@ -38,7 +38,7 @@
             fill="#91a4b7"
             font-family="monospace"
             font-size="10.5"
-        >— Spatial Analytics</text>
+        >— Geospatial Analytics</text>
 
         <g transform="translate(815, 35)">
 
