@@ -3343,6 +3343,15 @@
                     fill="#e8eef3"
                 />
 
+                <rect
+                    x="805"
+                    y="105"
+                    width="11"
+                    height="11"
+                    rx="2"
+                    fill="#e8eef3"
+                />
+
 
         <text
             x="27"
