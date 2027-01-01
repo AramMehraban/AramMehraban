@@ -29,7 +29,7 @@
                 font-family="monospace"
                 font-size="12"
                 font-style="italic"
-            >&quot;Coordinates tell you where. Analysis helps explain why.&quot;</text>
+            >&quot;SQL joins tables. Spatial joins connect the world.&quot;</text>
 
 
         <text
@@ -38,7 +38,7 @@
             fill="#91a4b7"
             font-family="monospace"
             font-size="10.5"
-        >— GIS &amp; Data Analytics</text>
+        >— Database Humor</text>
 
         <g transform="translate(815, 35)">
 
